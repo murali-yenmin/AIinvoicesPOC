@@ -13,48 +13,65 @@ import { Button } from '@/components/ui/button';
 
 type Status = 'idle' | 'processing' | 'success' | 'error';
 
+interface ProcessedInvoice {
+  data: Invoice;
+  preview: string;
+}
+
 export function InvoiceProcessor() {
   const [status, setStatus] = useState<Status>('idle');
-  const [invoiceData, setInvoiceData] = useState<Invoice | null>(null);
-  const [filePreview, setFilePreview] = useState<string | null>(null);
+  const [processedInvoices, setProcessedInvoices] = useState<ProcessedInvoice[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
 
-  const handleFileProcess = (file: File) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = () => {
-      const base64Image = reader.result as string;
-      setFilePreview(base64Image);
-      setStatus('processing');
-      
-      startTransition(async () => {
+  const handleFileProcess = (files: File[]) => {
+    setStatus('processing');
+    
+    startTransition(async () => {
+      const results: ProcessedInvoice[] = [];
+      let hasError = false;
+
+      for (const file of files) {
         try {
-          const data = await extractInvoiceData(base64Image);
-          setInvoiceData(data);
-          setStatus('success');
-          toast({
-            title: 'Extraction Successful',
-            description: 'Invoice data has been extracted by AI.',
+          const base64Image = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = (error) => reject(error);
           });
+
+          const data = await extractInvoiceData(base64Image);
+          results.push({ data, preview: base64Image });
         } catch (err) {
-          setStatus('error');
+          hasError = true;
           toast({
             variant: 'destructive',
-            title: 'Extraction Failed',
-            description: 'Could not extract data from the invoice.',
+            title: `Extraction Failed for ${file.name}`,
+            description: 'Could not extract data from this invoice.',
           });
         }
-      });
-    };
-    reader.onerror = () => {
-      setStatus('error');
-      toast({
-        variant: 'destructive',
-        title: 'File Read Error',
-        description: 'Could not read the selected file.',
-      });
-    };
+      }
+
+      if (results.length > 0) {
+        setProcessedInvoices(results);
+        setActiveIndex(0);
+        setStatus('success');
+        toast({
+          title: 'Extraction Complete',
+          description: `Successfully processed ${results.length} out of ${files.length} invoices.`,
+        });
+      } else {
+        setStatus(hasError ? 'error' : 'idle');
+        if (!hasError) {
+          toast({
+            variant: 'destructive',
+            title: 'No Files Processed',
+            description: 'No valid invoice data could be extracted.',
+          });
+        }
+      }
+    });
   };
 
   const handleUseSample = async () => {
@@ -64,18 +81,19 @@ export function InvoiceProcessor() {
         return;
     }
     
-    // Fetch the image and convert to blob, then File
     const response = await fetch(sampleImage.imageUrl);
     const blob = await response.blob();
     const file = new File([blob], "sample-invoice.jpg", { type: "image/jpeg" });
-    handleFileProcess(file);
+    handleFileProcess([file]);
   }
 
   const handleReset = () => {
     setStatus('idle');
-    setInvoiceData(null);
-    setFilePreview(null);
+    setProcessedInvoices([]);
+    setActiveIndex(0);
   };
+  
+  const currentInvoice = processedInvoices[activeIndex];
 
   const renderContent = () => {
     switch (status) {
@@ -83,7 +101,7 @@ export function InvoiceProcessor() {
         return (
           <div className="flex flex-col items-center justify-center gap-4 text-center min-h-[50vh]">
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
-            <h2 className="text-xl font-semibold">Processing Invoice...</h2>
+            <h2 className="text-xl font-semibold">Processing Invoices...</h2>
             <p className="text-muted-foreground">
               Our AI is hard at work. This may take a few moments.
             </p>
@@ -91,12 +109,14 @@ export function InvoiceProcessor() {
         );
       case 'success':
         return (
-          invoiceData &&
-          filePreview && (
+          currentInvoice && (
             <ResultsDisplay
-              invoiceData={invoiceData}
-              invoiceImagePreviewUrl={filePreview}
+              invoiceData={currentInvoice.data}
+              invoiceImagePreviewUrl={currentInvoice.preview}
               onReset={handleReset}
+              totalInvoices={processedInvoices.length}
+              currentIndex={activeIndex}
+              onInvoiceChange={setActiveIndex}
             />
           )
         );

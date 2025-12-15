@@ -23,9 +23,10 @@ import {
 } from '@/components/ui/table';
 import { Trash2, PlusCircle, Download, Save } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { SuggestionPopover } from '@/components/suggestion-popover';
+import { useEffect } from 'react';
 
 interface DataTableProps {
   initialData: Invoice;
@@ -55,7 +56,7 @@ function InvoiceFormField({ form, name, label, placeholder, type = 'text', invoi
                     <FormLabel>{label}</FormLabel>
                     <div className="flex items-center gap-2">
                         <FormControl>
-                            <Input placeholder={placeholder} type={type} {...field} />
+                            <Input placeholder={placeholder} type={type} {...field} value={field.value ?? ''} />
                         </FormControl>
                         {hasError && (
                             <SuggestionPopover
@@ -81,6 +82,10 @@ export function DataTable({ initialData, onExport, invoiceImagePreviewUrl }: Dat
     resolver: zodResolver(invoiceSchema),
     defaultValues: initialData,
   });
+  
+  useEffect(() => {
+    form.reset(initialData);
+  }, [initialData, form]);
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -162,10 +167,10 @@ export function DataTable({ initialData, onExport, invoiceImagePreviewUrl }: Dat
                 <TableBody>
                   {fields.map((field, index) => (
                     <TableRow key={field.id}>
-                      <TableCell><FormField control={form.control} name={`line_items.${index}.description`} render={({ field }) => <Input {...field} placeholder="Item description" />} /></TableCell>
-                      <TableCell><FormField control={form.control} name={`line_items.${index}.quantity`} render={({ field }) => <Input type="number" {...field} placeholder="0" />} /></TableCell>
-                      <TableCell><FormField control={form.control} name={`line_items.${index}.rate`} render={({ field }) => <Input type="number" {...field} placeholder="0.00" />} /></TableCell>
-                      <TableCell><FormField control={form.control} name={`line_items.${index}.amount`} render={({ field }) => <Input type="number" {...field} placeholder="0.00" />} /></TableCell>
+                      <TableCell><FormField control={form.control} name={`line_items.${index}.description`} render={({ field }) => <Input {...field} placeholder="Item description" value={field.value ?? ''} />} /></TableCell>
+                      <TableCell><FormField control={form.control} name={`line_items.${index}.quantity`} render={({ field }) => <Input type="number" {...field} placeholder="0" value={field.value ?? 0} />} /></TableCell>
+                      <TableCell><FormField control={form.control} name={`line_items.${index}.rate`} render={({ field }) => <Input type="number" {...field} placeholder="0.00" value={field.value ?? 0} />} /></TableCell>
+                      <TableCell><FormField control={form.control} name={`line_items.${index}.amount`} render={({ field }) => <Input type="number" {...field} placeholder="0.00" value={field.value ?? 0} />} /></TableCell>
                       <TableCell>
                         <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
                           <Trash2 className="h-4 w-4 text-destructive" />

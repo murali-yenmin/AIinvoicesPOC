@@ -5,21 +5,27 @@ import { useState } from 'react';
 import type { Invoice } from '@/lib/invoice-schema';
 import { DataTable } from '@/components/data-table';
 import { Button } from '@/components/ui/button';
-import { Download, RotateCcw, PanelLeftClose, PanelRightClose } from 'lucide-react';
+import { Download, RotateCcw, PanelLeftClose, PanelRightClose, ChevronLeft, ChevronRight } from 'lucide-react';
 import { exportToExcel } from '@/lib/xlsx';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface ResultsDisplayProps {
   invoiceData: Invoice;
   invoiceImagePreviewUrl: string;
   onReset: () => void;
+  totalInvoices: number;
+  currentIndex: number;
+  onInvoiceChange: (index: number) => void;
 }
 
 export function ResultsDisplay({
   invoiceData,
   invoiceImagePreviewUrl,
   onReset,
+  totalInvoices,
+  currentIndex,
+  onInvoiceChange
 }: ResultsDisplayProps) {
   const [isImageVisible, setIsImageVisible] = useState(true);
 
@@ -35,6 +41,19 @@ export function ResultsDisplay({
           <p className="text-muted-foreground">Review, edit, and export your invoice data.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {totalInvoices > 1 && (
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="icon" onClick={() => onInvoiceChange(currentIndex - 1)} disabled={currentIndex === 0}>
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <span className="text-sm font-medium text-muted-foreground">
+                Invoice {currentIndex + 1} of {totalInvoices}
+              </span>
+              <Button variant="outline" size="icon" onClick={() => onInvoiceChange(currentIndex + 1)} disabled={currentIndex === totalInvoices - 1}>
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
           <Button variant="outline" onClick={onReset}>
             <RotateCcw className="mr-2 h-4 w-4" />
             Process Another
@@ -66,7 +85,7 @@ export function ResultsDisplay({
            </Card>
         )}
         <div className={!isImageVisible ? "lg:col-span-2" : ""}>
-          <DataTable initialData={invoiceData} onExport={handleExport} invoiceImagePreviewUrl={invoiceImagePreviewUrl} />
+          <DataTable key={currentIndex} initialData={invoiceData} onExport={handleExport} invoiceImagePreviewUrl={invoiceImagePreviewUrl} />
         </div>
       </div>
     </div>

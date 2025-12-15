@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
 interface FileUploaderProps {
-  onFileSelect: (file: File) => void;
+  onFileSelect: (files: File[]) => void;
   status: 'idle' | 'error';
 }
 
@@ -17,18 +17,22 @@ export function FileUploader({ onFileSelect, status }: FileUploaderProps) {
 
   const handleFileChange = (files: FileList | null) => {
     if (files && files.length > 0) {
-      const file = files[0];
-      if (
+      const selectedFiles = Array.from(files);
+      const validFiles = selectedFiles.filter(file =>
         file.type.startsWith('image/') ||
         file.type === 'application/pdf'
-      ) {
-        onFileSelect(file);
-      } else {
+      );
+      
+      if(validFiles.length !== selectedFiles.length) {
         toast({
           variant: 'destructive',
           title: 'Invalid File Type',
-          description: 'Please upload a JPG, PNG, or PDF file.',
+          description: 'Some files were not valid. Only JPG, PNG, or PDF files are accepted.',
         });
+      }
+
+      if (validFiles.length > 0) {
+        onFileSelect(validFiles);
       }
     }
   };
@@ -80,12 +84,12 @@ export function FileUploader({ onFileSelect, status }: FileUploaderProps) {
       <h2 className="text-2xl font-semibold mb-2 text-center">
         {status === 'error'
           ? 'An Error Occurred'
-          : 'Upload Your Invoice'}
+          : 'Upload Your Invoices'}
       </h2>
       <p className="text-muted-foreground mb-6 text-center">
         {status === 'error'
           ? 'Something went wrong. Please try again.'
-          : 'Drag & drop a JPG, PNG, or PDF file here'}
+          : 'Drag & drop JPG, PNG, or PDF files here'}
       </p>
       <div className="flex items-center gap-4">
         <div className="h-px flex-1 bg-border" />
@@ -102,12 +106,13 @@ export function FileUploader({ onFileSelect, status }: FileUploaderProps) {
       <input
         id="file-input"
         type="file"
+        multiple
         className="hidden"
         accept="image/jpeg,image/png,application/pdf"
         onChange={(e) => handleFileChange(e.target.files)}
       />
       <p className="text-xs text-muted-foreground mt-6 text-center">
-        Your invoice will be processed securely.
+        Your invoices will be processed securely.
       </p>
     </div>
   );
