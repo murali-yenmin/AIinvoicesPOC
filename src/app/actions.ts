@@ -13,30 +13,36 @@ export async function extractInvoiceData(
   await new Promise((resolve) => setTimeout(resolve, 3000));
 
   // Return mock data that matches the Invoice schema
+  // Make the mock data dynamic to better simulate processing different invoices.
+  const randomId = Math.floor(Math.random() * 10000);
+  const taxable = parseFloat((Math.random() * 2000 + 500).toFixed(2));
+  const tax = parseFloat((taxable * 0.18).toFixed(2));
+  const total = taxable + tax;
+
   const mockData: Invoice = {
-    invoice_number: 'INV-2024-00123',
-    invoice_date: '2024-07-26',
+    invoice_number: `INV-2024-${String(randomId).padStart(5, '0')}`,
+    invoice_date: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     vendor_name: 'Stark Industries',
     vendor_address: '10880 Malibu Point, 90265, Malibu, CA',
     vendor_gst: '27AABCU9603R1ZM',
     buyer_name: 'Wayne Enterprises',
     buyer_gst: '29AAGCB3619P1ZJ',
-    taxable_amount: 1500.0,
-    tax_amount: 270.0,
-    total_amount: 1770.0,
+    taxable_amount: taxable,
+    tax_amount: tax,
+    total_amount: total,
     currency: 'USD',
     line_items: [
       {
         description: 'Repulsor Tech Consulting',
         quantity: 10,
-        rate: 100.0,
-        amount: 1000.0,
+        rate: parseFloat((taxable / 1.5 / 10).toFixed(2)),
+        amount: parseFloat((taxable / 1.5).toFixed(2)),
       },
       {
         description: 'Vibranium Shield Polish',
         quantity: 5,
-        rate: 100.0,
-        amount: 500.0,
+        rate: parseFloat((taxable / 3 / 5).toFixed(2)),
+        amount: parseFloat((taxable / 3).toFixed(2)),
       },
     ],
   };
