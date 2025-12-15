@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "invoice-sample",
+      "description": "A sample invoice document to be processed by the AI.",
+      "imageUrl": "https://images.unsplash.com/photo-1518893560155-b89cac6db0c7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxpbnZvaWNlJTIwZG9jdW1lbnR8ZW58MHx8fHwxNzY1NzUyNDQzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "invoice document"
+    }
+  ]
 }
