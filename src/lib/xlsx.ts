@@ -14,7 +14,7 @@ export function exportAllToExcel(invoices: Invoice[]) {
   const flattenedData: FlatInvoice[] = [];
 
   invoices.forEach(invoice => {
-    if (invoice.line_items.length > 0) {
+    if (invoice.line_items && invoice.line_items.length > 0) {
       invoice.line_items.forEach(item => {
         flattenedData.push({
           invoice_number: invoice.invoice_number,
