@@ -2,35 +2,40 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
-import type { Invoice } from '@/lib/invoice-schema';
 import { DataTable } from '@/components/data-table';
 import { Button } from '@/components/ui/button';
 import { Download, RotateCcw, PanelLeftClose, PanelRightClose, ChevronLeft, ChevronRight } from 'lucide-react';
-import { exportToExcel } from '@/lib/xlsx';
+import { exportAllToExcel } from '@/lib/xlsx';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import type { ProcessedInvoice } from './invoice-processor';
+import { useToast } from '@/hooks/use-toast';
 
 interface ResultsDisplayProps {
-  invoiceData: Invoice;
-  invoiceImagePreviewUrl: string;
+  processedInvoices: ProcessedInvoice[];
   onReset: () => void;
-  totalInvoices: number;
   currentIndex: number;
   onInvoiceChange: (index: number) => void;
 }
 
 export function ResultsDisplay({
-  invoiceData,
-  invoiceImagePreviewUrl,
+  processedInvoices,
   onReset,
-  totalInvoices,
   currentIndex,
   onInvoiceChange
 }: ResultsDisplayProps) {
   const [isImageVisible, setIsImageVisible] = useState(true);
+  const { toast } = useToast();
+  const totalInvoices = processedInvoices.length;
+  const currentInvoice = processedInvoices[currentIndex];
 
-  const handleExport = (data: Invoice) => {
-    exportToExcel(data);
+  const handleExportAll = () => {
+    const allInvoiceData = processedInvoices.map(p => p.data);
+    exportAllToExcel(allInvoiceData);
+    toast({
+      title: 'Exporting All to Excel',
+      description: 'All your invoice data is being downloaded.',
+    });
   };
   
   return (
@@ -54,6 +59,10 @@ export function ResultsDisplay({
               </Button>
             </div>
           )}
+          <Button onClick={handleExportAll}>
+            <Download className="mr-2 h-4 w-4" />
+            Export All
+          </Button>
           <Button variant="outline" onClick={onReset}>
             <RotateCcw className="mr-2 h-4 w-4" />
             Process Another
@@ -73,7 +82,7 @@ export function ResultsDisplay({
              <CardContent>
                 <ScrollArea className="h-[70vh] rounded-md border">
                   <Image
-                    src={invoiceImagePreviewUrl}
+                    src={currentInvoice.preview}
                     alt="Invoice Preview"
                     width={800}
                     height={1131}
@@ -85,7 +94,7 @@ export function ResultsDisplay({
            </Card>
         )}
         <div className={!isImageVisible ? "lg:col-span-2" : ""}>
-          <DataTable key={currentIndex} initialData={invoiceData} onExport={handleExport} invoiceImagePreviewUrl={invoiceImagePreviewUrl} />
+          <DataTable key={currentIndex} initialData={currentInvoice.data} invoiceImagePreviewUrl={currentInvoice.preview} />
         </div>
       </div>
     </div>

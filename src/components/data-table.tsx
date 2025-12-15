@@ -21,7 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Trash2, PlusCircle, Download, Save } from 'lucide-react';
+import { Trash2, PlusCircle, Save } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -30,7 +30,6 @@ import { useEffect } from 'react';
 
 interface DataTableProps {
   initialData: Invoice;
-  onExport: (data: Invoice) => void;
   invoiceImagePreviewUrl: string;
 }
 
@@ -76,7 +75,7 @@ function InvoiceFormField({ form, name, label, placeholder, type = 'text', invoi
 }
 
 
-export function DataTable({ initialData, onExport, invoiceImagePreviewUrl }: DataTableProps) {
+export function DataTable({ initialData, invoiceImagePreviewUrl }: DataTableProps) {
   const { toast } = useToast();
   const form = useForm<Invoice>({
     resolver: zodResolver(invoiceSchema),
@@ -100,22 +99,6 @@ export function DataTable({ initialData, onExport, invoiceImagePreviewUrl }: Dat
     // In a real app, this would send data to a server
     console.log('Form data saved:', data);
   };
-  
-  const handleExport = () => {
-    form.handleSubmit((data) => {
-      onExport(data);
-      toast({
-        title: 'Exporting to Excel',
-        description: 'Your invoice data is being downloaded.',
-      });
-    }, (errors) => {
-      toast({
-        variant: 'destructive',
-        title: 'Validation Error',
-        description: 'Please fix the errors before exporting.',
-      });
-    })();
-  }
 
   return (
     <Form {...form}>
@@ -205,10 +188,6 @@ export function DataTable({ initialData, onExport, invoiceImagePreviewUrl }: Dat
              <Button variant="secondary" type="submit">
                 <Save className="mr-2 h-4 w-4" />
                 Save Changes
-            </Button>
-            <Button type="button" onClick={handleExport}>
-                <Download className="mr-2 h-4 w-4" />
-                Export to Excel
             </Button>
           </CardFooter>
         </Card>

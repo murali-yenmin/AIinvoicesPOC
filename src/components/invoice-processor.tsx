@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 
 type Status = 'idle' | 'processing' | 'success' | 'error';
 
-interface ProcessedInvoice {
+export interface ProcessedInvoice {
   data: Invoice;
   preview: string;
 }
@@ -111,10 +111,8 @@ export function InvoiceProcessor() {
         return (
           currentInvoice && (
             <ResultsDisplay
-              invoiceData={currentInvoice.data}
-              invoiceImagePreviewUrl={currentInvoice.preview}
+              processedInvoices={processedInvoices}
               onReset={handleReset}
-              totalInvoices={processedInvoices.length}
               currentIndex={activeIndex}
               onInvoiceChange={setActiveIndex}
             />
