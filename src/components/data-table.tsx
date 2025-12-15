@@ -1,6 +1,6 @@
 'use client';
 
-import { useForm, useFieldArray, type UseFormReturn } from 'react-hook-form';
+import { useForm, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { invoiceSchema, type Invoice } from '@/lib/invoice-schema';
 import { Button } from '@/components/ui/button';
@@ -13,15 +13,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { Trash2, PlusCircle, Save } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -35,7 +27,7 @@ interface DataTableProps {
 
 type FormFieldProps = {
   form: UseFormReturn<Invoice>;
-  name: keyof Invoice;
+  name: keyof Omit<Invoice, 'line_items'>;
   label: string;
   placeholder: string;
   type?: string;
@@ -86,11 +78,6 @@ export function DataTable({ initialData, invoiceImagePreviewUrl }: DataTableProp
     form.reset(initialData);
   }, [initialData, form]);
 
-  const { fields, append, remove } = useFieldArray({
-    control: form.control,
-    name: 'line_items',
-  });
-
   const onSubmit = (data: Invoice) => {
     toast({
       title: 'Data Saved',
@@ -132,46 +119,6 @@ export function DataTable({ initialData, invoiceImagePreviewUrl }: DataTableProp
               <InvoiceFormField form={form} name="buyer_name" label="Buyer Name" placeholder="Buyer's company name" invoiceImagePreviewUrl={invoiceImagePreviewUrl} />
               <InvoiceFormField form={form} name="buyer_gst" label="Buyer GST" placeholder="Buyer's GSTIN" invoiceImagePreviewUrl={invoiceImagePreviewUrl} />
             </div>
-
-            <Separator />
-
-            <h3 className="text-lg font-medium">Line Items</h3>
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[40%]">Description</TableHead>
-                    <TableHead>Quantity</TableHead>
-                    <TableHead>Rate</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead className="w-12"></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {fields.map((field, index) => (
-                    <TableRow key={field.id}>
-                      <TableCell><FormField control={form.control} name={`line_items.${index}.description`} render={({ field }) => <Input {...field} placeholder="Item description" value={field.value ?? ''} />} /></TableCell>
-                      <TableCell><FormField control={form.control} name={`line_items.${index}.quantity`} render={({ field }) => <Input type="number" {...field} placeholder="0" value={field.value ?? 0} />} /></TableCell>
-                      <TableCell><FormField control={form.control} name={`line_items.${index}.rate`} render={({ field }) => <Input type="number" {...field} placeholder="0.00" value={field.value ?? 0} />} /></TableCell>
-                      <TableCell><FormField control={form.control} name={`line_items.${index}.amount`} render={({ field }) => <Input type="number" {...field} placeholder="0.00" value={field.value ?? 0} />} /></TableCell>
-                      <TableCell>
-                        <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => append({ description: '', quantity: 1, rate: 0, amount: 0 })}
-            >
-              <PlusCircle className="mr-2 h-4 w-4" /> Add Item
-            </Button>
             
             <Separator />
             
