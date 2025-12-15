@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/table';
 import { Trash2, PlusCircle, Download, Save } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { SuggestionPopover } from '@/components/suggestion-popover';
 import { useEffect } from 'react';
